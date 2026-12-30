@@ -1,0 +1,3 @@
+import {NextRequest,NextResponse} from 'next/server';import {supabaseAdmin} from '@/lib/supabase-admin';
+async function settle(req:NextRequest){const secret=process.env.CRON_SECRET;if(!secret||req.headers.get('authorization')!==`Bearer ${secret}`)return NextResponse.json({error:'Unauthorized'},{status:401});try{const {data,error}=await supabaseAdmin().rpc('settle_matured_earnings');if(error)throw error;return NextResponse.json({settled:data??0})}catch{return NextResponse.json({error:'Settlement failed'},{status:500})}}
+export async function GET(req:NextRequest){return settle(req)}export async function POST(req:NextRequest){return settle(req)}

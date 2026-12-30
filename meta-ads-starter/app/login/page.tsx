@@ -1,0 +1,9 @@
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
+import { supabaseBrowser } from '@/lib/supabase-browser';
+export default function LoginPage() {
+ const [mode,setMode]=useState<'login'|'signup'>('login'), [email,setEmail]=useState(''), [password,setPassword]=useState(''), [name,setName]=useState(''), [msg,setMsg]=useState(''), [busy,setBusy]=useState(false);
+ async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setMsg('');try{const s=supabaseBrowser();if(mode==='signup'){const {error}=await s.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:`${location.origin}/auth/callback`}});if(error)throw error;setMsg('অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করে লগইন করুন।');}else{const {error}=await s.auth.signInWithPassword({email,password});if(error)throw error;location.href='/dashboard';}}catch(err){setMsg(err instanceof Error?err.message:'কিছু সমস্যা হয়েছে');}finally{setBusy(false)}}
+ return <main className="auth-shell"><form className="auth-card" onSubmit={submit}><div className="brand-mark">M</div><p className="eyebrow">META ADS · PUBLISHER NETWORK</p><h1>{mode==='login'?'স্বাগতম':'নতুন অ্যাকাউন্ট'}</h1><p className="muted">আপনার publisher workspace-এ প্রবেশ করুন।</p>{mode==='signup'&&<label>নাম<input required value={name} onChange={e=>setName(e.target.value)} /></label>}<label>ইমেইল<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} /></label><label>পাসওয়ার্ড<input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} /></label><button className="primary" disabled={busy}>{busy?'অপেক্ষা করুন…':mode==='login'?'লগইন':'অ্যাকাউন্ট তৈরি'}</button>{msg&&<p className="notice">{msg}</p>}<button type="button" className="text-button" onClick={()=>setMode(mode==='login'?'signup':'login')}>{mode==='login'?'নতুন? অ্যাকাউন্ট খুলুন':'আগে অ্যাকাউন্ট আছে? লগইন'}</button><Link href="/">হোমে ফিরুন</Link></form></main>
+}
